@@ -1,0 +1,206 @@
+
+@if (!isLoggedIn) {
+  <main class="auth-page">
+    <section class="auth-visual">
+      <div class="brand"><span class="brand-icon">S</span> SecureTask</div>
+      <div class="visual-content">
+        <span class="eyebrow">WORK SMARTER. STAY SECURE.</span>
+        <h1>Organise your work.<br><span>Own your progress.</span></h1>
+        <p>A secure workspace to manage tasks, collaborate and keep every priority under control.</p>
+        <div class="visual-points">
+          <span>✓ Secure authentication</span>
+          <span>✓ Role-based access control</span>
+          <span>✓ Simple task management</span>
+        </div>
+      </div>
+      <div class="visual-footer">SECURETASK · TASK MANAGEMENT PLATFORM</div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="mobile-brand">◈ SecureTask</div>
+        <span class="eyebrow">{{ isRegister ? 'GET STARTED' : 'WELCOME BACK' }}</span>
+        <h2>{{ isRegister ? 'Create your account' : 'Sign in to your workspace' }}</h2>
+        <p class="muted">{{ isRegister ? 'Join SecureTask and organise your work.' : 'Enter your details to access your tasks.' }}</p>
+
+        @if (error) {
+          <div class="alert error">{{ error }}</div>
+        }
+        @if (success) {
+          <div class="alert success">{{ success }}</div>
+        }
+
+        <form (ngSubmit)="submitAuth()">
+          @if (isRegister) {
+            <label>Full name</label>
+            <input type="text" name="name" [(ngModel)]="name" placeholder="Your full name" required>
+          }
+
+          <label>Email address</label>
+          <input type="email" name="email" [(ngModel)]="email" placeholder="you@example.com" required>
+
+          <label>Password</label>
+          <input type="password" name="password" [(ngModel)]="password" placeholder="Enter your password" minlength="8" required>
+
+          <button class="primary-btn full-btn" type="submit" [disabled]="loading">
+            {{ loading ? 'Please wait...' : (isRegister ? 'Create account →' : 'Sign in →') }}
+          </button>
+        </form>
+
+        <p class="switch-text">
+          {{ isRegister ? 'Already have an account?' : 'New to SecureTask?' }}
+          <button type="button" class="text-btn" (click)="switchMode()">
+            {{ isRegister ? 'Sign in' : 'Create an account' }}
+          </button>
+        </p>
+      </div>
+      <div class="auth-bottom">Protected workspace · Secure access</div>
+    </section>
+  </main>
+} @else {
+  <div class="dashboard">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-icon">S</span> SecureTask</div>
+      <div class="side-label">WORKSPACE</div>
+      <div class="side-link active">▦ <span>My Tasks</span></div>
+      @if (isAdmin) {
+        <div class="side-link">♙ <span>Administrator</span></div>
+      }
+      <div class="sidebar-bottom">
+        <div class="profile-avatar">{{ email.charAt(0).toUpperCase() || 'U' }}</div>
+        <div class="profile-info">
+          <strong>{{ email }}</strong>
+          <small>{{ isAdmin ? 'Administrator' : 'Standard user' }}</small>
+        </div>
+        <button class="logout-btn" (click)="logout()" title="Logout">
+  <span>Logout</span>
+  <span>↗</span>
+</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <span class="eyebrow">
+  {{ isAdmin ? 'ADMINISTRATOR WORKSPACE' : 'YOUR WORKSPACE' }}
+</span>
+          <h1>Task overview</h1>
+        </div>
+        <button class="primary-btn" (click)="openCreate()">＋ New task</button>
+      </header>
+
+      @if (error) { <div class="alert error">{{ error }}</div> }
+      @if (success) { <div class="alert success">{{ success }}</div> }
+
+      <section class="welcome-banner">
+        <div>
+          <span class="eyebrow">YOUR PERSONAL WORKSPACE</span>
+          <h2>Good to have you here.</h2>
+          <p>Stay focused, keep moving and make progress one task at a time.</p>
+        </div>
+        <div class="banner-symbol">✦</div>
+      </section>
+
+      <section class="stats-grid">
+        <article class="stat-card">
+          <span class="stat-icon blue">▦</span>
+          <p>Total tasks</p>
+          <h2>{{ tasks.length }}</h2>
+          <small>Tasks in your workspace</small>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon orange">◷</span>
+          <p>Pending</p>
+          <h2>{{ pendingCount }}</h2>
+          <small>Waiting to get started</small>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon purple">↗</span>
+          <p>In progress</p>
+          <h2>{{ progressCount }}</h2>
+          <small>Currently being worked on</small>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon green">✓</span>
+          <p>Completed</p>
+          <h2>{{ completedCount }}</h2>
+          <small>Successfully finished</small>
+        </article>
+      </section>
+
+      <section class="tasks-section">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">STAY ON TOP OF IT</span>
+            <h2>{{ isAdmin ? 'All tasks' : 'Your tasks' }}</h2>
+          </div>
+          <span class="task-count">{{ tasks.length }} tasks</span>
+        </div>
+
+        @if (tasks.length === 0) {
+          <div class="empty-state">
+            <div class="empty-icon">▦</div>
+            <h3>No tasks yet</h3>
+            <p>Create your first task and start organising your work.</p>
+            <button class="primary-btn" (click)="openCreate()">＋ Create your first task</button>
+          </div>
+        } @else {
+          <div class="task-list">
+            @for (task of tasks; track task.id) {
+              <article class="task-card">
+                <div class="task-main">
+                  <div class="task-symbol">▤</div>
+                  <div>
+                    <h3>{{ task.title }}</h3>
+                    <p>{{ task.description || 'No description provided.' }}</p>
+                    <small>Created {{ task.created_at | date:'mediumDate' }}</small>
+                  </div>
+                </div>
+                <div class="task-actions">
+                  <span class="status" [class.pending]="task.status === 'Pending'" [class.progress]="task.status === 'In Progress'" [class.completed]="task.status === 'Completed'">{{ task.status }}</span>
+                  <button class="icon-btn" (click)="openEdit(task)" title="Edit task">✎</button>
+                  <button class="icon-btn delete" (click)="deleteTask(task.id)" title="Delete task">⌫</button>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    </main>
+  </div>
+}
+
+@if (showForm) {
+  <div class="modal-backdrop" (click)="showForm = false">
+    <section class="task-modal" (click)="$event.stopPropagation()">
+      <div class="modal-heading">
+        <div>
+          <span class="eyebrow">TASK DETAILS</span>
+          <h2>{{ editingId ? 'Edit task' : 'Create a new task' }}</h2>
+        </div>
+        <button class="close-btn" (click)="showForm = false">×</button>
+      </div>
+
+      <form (ngSubmit)="saveTask()">
+        <label>Task title</label>
+        <input name="taskTitle" [(ngModel)]="taskTitle" placeholder="e.g. Complete project report" required>
+
+        <label>Description</label>
+        <textarea name="taskDescription" [(ngModel)]="taskDescription" rows="4" placeholder="Add some details about this task..."></textarea>
+
+        <label>Status</label>
+        <select name="taskStatus" [(ngModel)]="taskStatus">
+          <option>Pending</option>
+          <option>In Progress</option>
+          <option>Completed</option>
+        </select>
+
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" (click)="showForm = false">Cancel</button>
+          <button type="submit" class="primary-btn"> {{ editingId ? 'Save changes' : 'Create task' }} </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}

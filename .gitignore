@@ -1,0 +1,27 @@
+@'
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Angular generated files
+**/node_modules/
+frontend/.angular/
+frontend/dist/
+frontend/coverage/
+
+# Duplicate files and uploaded archive
+frontendzip/
+secureTEST_ZIP.zip
+
+# Generated files
+*.log
+coverage.out
+*.test
+
+# System files
+.DS_Store
+Thumbs.db
+'@ | Set-Content -Encoding utf8 .gitignore
